@@ -1,0 +1,6 @@
+# Grants for init.lua. A plugin.toml that you write grants each permission
+# that it does not set to false.
+min_maki_version = "0.7.4"
+
+[permissions]
+input = false

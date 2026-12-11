@@ -1,0 +1,7 @@
+# The tarballs that `just bundle` makes.
+dist/
+# Maki makes this lock file while it runs.
+maki/.config/maki/pack-lock.json.lock
+# Holds API keys. Stow can link ~/.config/maki to this directory, so maki
+# finds the file here.
+maki/.config/maki/.env

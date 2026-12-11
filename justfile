@@ -1,0 +1,61 @@
+default:
+    @just --list
+
+# Needs only sh and stow, so it works offline. Keep this directory in place
+# after the install, because the links point into it.
+#
+# Stows the maki config and links the maki packages.
+install:
+    ./stow.sh
+
+# The packages are git submodules, and `git archive` leaves them out, so each
+# one is added from its own repository. Copy the tarball to the offline
+# system, then run `tar -xzf` and `just install` there.
+#
+# Makes dist/dotfiles-agent-maki-<commit>.tar.gz from the last commit.
+bundle:
+    #!/bin/sh
+    set -e
+    # A line that does not start with a space is a submodule that is not
+    # checked out, or not at the commit that this repo records.
+    if git submodule status | grep -qv '^ '; then
+        git submodule status >&2
+        echo "error: run \`git submodule update --init\` first" >&2
+        exit 1
+    fi
+    if [ -n "$(git status --porcelain --ignore-submodules=none)" ]; then
+        echo "warning: the tarball has only committed changes" >&2
+    fi
+    name=dotfiles-agent-maki
+    stage=$(mktemp -d)
+    trap 'rm -rf "$stage"' EXIT
+    git archive --prefix="$name/" HEAD | tar -x -C "$stage"
+    for pack in packs/*/; do
+        git -C "$pack" archive --prefix="$name/$pack" HEAD | tar -x -C "$stage"
+    done
+    mkdir -p dist
+    out="dist/$name-$(git rev-parse --short HEAD).tar.gz"
+    # Store no owner, as git archive does, so that a root extract does not
+    # give the files to the uid that made the tarball.
+    tar -czf "$out" --owner=0 --group=0 --numeric-owner -C "$stage" "$name"
+    echo "$out"
+
+# Needs maki on PATH. It sends no request to a model.
+#
+# Makes sure that the installed maki loads this config and its packages.
+verify:
+    #!/bin/sh
+    set -e
+    tools=$(maki prompt --tools --names)
+    # The local profile of init.lua turns off batch.
+    if echo "$tools" | grep -qx batch; then
+        echo "error: maki did not apply init.lua" >&2; exit 1
+    fi
+    # maki-local-models gives the notes tool.
+    if ! echo "$tools" | grep -qx notes; then
+        echo "error: maki did not load maki-local-models" >&2; exit 1
+    fi
+    if ! maki prompt | grep -q "^Global instructions (.*AGENTS.md)"; then
+        echo "error: maki did not read AGENTS.md" >&2; exit 1
+    fi
+    echo "maki loads the config and the packages"

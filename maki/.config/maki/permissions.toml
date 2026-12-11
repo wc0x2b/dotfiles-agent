@@ -1,0 +1,16 @@
+[bash]
+allow = [
+    # read-only shell
+    "ls *", "cat *", "head *", "tail *", "wc *", "rg *", "grep *", "tree *",
+    # git (read-only)
+    "git status *", "git diff *", "git log *", "git show *", "git branch *", "git blame *",
+    # cargo
+    "cargo check *", "cargo build *", "cargo test *", "cargo nextest *",
+    "cargo clippy *", "cargo fmt *", "cargo doc *", "cargo tree *",
+    "cargo metadata *", "cargo bench *", "cargo expand *", "cargo machete *",
+    # toolchain info
+    "rustc --version *", "rustup show *", "cargo --version *",
+    # project tasks
+    "just *",
+]
+deny = ["cargo publish *", "cargo yank *", "cargo owner *"]

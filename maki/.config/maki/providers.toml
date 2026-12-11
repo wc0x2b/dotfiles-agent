@@ -1,0 +1,199 @@
+# GPUStack serves its models over an OpenAI-compatible API.
+#
+# Set these in your shell:
+#   GPUSTACK_BASE_URL  the OpenAI-compatible URL, for example
+#                      https://gpustack.example/v1-openai
+#   GPUSTACK_API_KEY   your GPUStack API key
+[gpustack]
+display_name = "GPUStack"
+protocol = "openai"
+default_model = "gpustack/inkling-2-mini"
+discover_models = true
+
+# The id must be the model name that GPUStack shows. Run `maki models` to
+# see it. With a different name, maki sends none of the settings below.
+[[gpustack.models]]
+id = "inkling-2-mini"
+tier = "strong"
+# Maki raises the output limit of a turn to give reasoning room, up to 60000
+# tokens at "high". The model card says that Inkling can reason in long loops
+# and advises an output limit. Reasoning counts against this limit.
+#
+# A turn gets about 60% of this limit: 16384 gave 9830 tokens a turn. The
+# model writes whole files in its reasoning, and in bench round 12 (no
+# limit) such turns used up to 41K tokens. In round 13, 32768 gave a turn
+# 19660 tokens: squashfs got 20 cut-off turns in a row, and maki gave up.
+# 65536 is the model's own limit and gives a turn about 39K.
+max_output_tokens = 65536
+# The 128K of the GPUStack server, which bench round 13 ran on OpenRouter. Maki
+# compacts at this window less its 20% compaction buffer, at about 105K
+# tokens. This also replaces the size that maki reads from the server, so a
+# server limit below this makes maki compact only after the server refuses a
+# request.
+#
+# Small models get worse long before their full window. RULER (Hsieh et al.,
+# 2024) found that only about half of the long-context models it tested held
+# up at 32K, and the Inkling model card reports worse results in long
+# conversations. If the model gets worse late in a session, go back to 64K:
+# context_window = 65536
+context_window = 131072
+
+# Maki sends no sampling settings of its own, so without these the server
+# defaults apply. Greedy decoding causes endless repetition. Thinking Machines
+# gives no values for Inkling, so these are the Qwen3-Coder model card values.
+# `top_k` and `repetition_penalty` are vLLM extensions to the OpenAI API.
+#
+# Maki merges the table for the current thinking mode into the request body.
+# Each maki level maps to the Inkling level of the same name. Maki `off`
+# sends `none`, which lowers reasoning but does not stop it. Maki `adaptive`
+# sends `high`, the Inkling default. SGLang reads `reasoning_effort` at the
+# top level, and vLLM passes `chat_template_kwargs` to the chat template, so
+# both are sent.
+
+[gpustack.models.thinking_fields.off]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning_effort = "none"
+chat_template_kwargs = { reasoning_effort = "none" }
+
+[gpustack.models.thinking_fields.adaptive]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning_effort = "high"
+chat_template_kwargs = { reasoning_effort = "high" }
+
+[gpustack.models.thinking_fields.minimal]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning_effort = "minimal"
+chat_template_kwargs = { reasoning_effort = "minimal" }
+
+[gpustack.models.thinking_fields.low]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning_effort = "low"
+chat_template_kwargs = { reasoning_effort = "low" }
+
+[gpustack.models.thinking_fields.medium]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning_effort = "medium"
+chat_template_kwargs = { reasoning_effort = "medium" }
+
+[gpustack.models.thinking_fields.high]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning_effort = "high"
+chat_template_kwargs = { reasoning_effort = "high" }
+
+[gpustack.models.thinking_fields.xhigh]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning_effort = "xhigh"
+chat_template_kwargs = { reasoning_effort = "xhigh" }
+
+[gpustack.models.thinking_fields.max]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning_effort = "max"
+chat_template_kwargs = { reasoning_effort = "max" }
+
+# The llama.cpp server on this machine. The bench runs its local model here.
+[llama-cpp]
+base_url = "http://localhost:8080"
+
+# Inkling 2 Mini on OpenRouter, with the 128K window of the GPUStack server.
+# The bench uses it to test the GPUStack settings. Set
+# OPENROUTER_API_KEY in your shell.
+#
+# A [[openrouter.models]] entry cannot set context_window, because maki puts
+# only the thinking keys onto a built-in provider. Thus this is a separate
+# provider, and maki sends plain OpenAI requests as it does to GPUStack.
+# OpenRouter takes the reasoning level as `reasoning.effort`.
+[openrouter-128k]
+display_name = "OpenRouter, 128K window"
+protocol = "openai"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+discover_models = false
+
+[[openrouter-128k.models]]
+id = "thinkingmachines/inkling-2-mini"
+tier = "strong"
+# Below the 65536 of the gpustack entry. The bench runs of round 13 and
+# later used 32768, and some bench variants change this value.
+max_output_tokens = 32768
+context_window = 131072
+
+[openrouter-128k.models.thinking_fields.off]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning = { effort = "none" }
+
+[openrouter-128k.models.thinking_fields.adaptive]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning = { effort = "high" }
+
+[openrouter-128k.models.thinking_fields.minimal]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning = { effort = "minimal" }
+
+[openrouter-128k.models.thinking_fields.low]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning = { effort = "low" }
+
+[openrouter-128k.models.thinking_fields.medium]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning = { effort = "medium" }
+
+[openrouter-128k.models.thinking_fields.high]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning = { effort = "high" }
+
+[openrouter-128k.models.thinking_fields.xhigh]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning = { effort = "xhigh" }
+
+# OpenRouter has no "max" level. Inkling gives xhigh and max the same 0.99.
+[openrouter-128k.models.thinking_fields.max]
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+reasoning = { effort = "xhigh" }

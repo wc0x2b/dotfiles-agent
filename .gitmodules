@@ -1,0 +1,6 @@
+[submodule "packs/maki-local-models"]
+	path = packs/maki-local-models
+	url = https://github.com/wc0x2b/maki-local-models.git
+[submodule "packs/maki-difft"]
+	path = packs/maki-difft
+	url = https://github.com/wc0x2b/maki-difft.git
