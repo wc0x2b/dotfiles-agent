@@ -2,6 +2,16 @@
 -- Set MAKI_PROFILE=frontier to get all tools and default output limits.
 local profile = maki.uv.os_getenv("MAKI_PROFILE") or "local"
 
+-- The rules for each mode are in AGENTS.md, so that one file has all the
+-- rules. Here we only tell the agent which mode is active. MAKI_MODE=auto is
+-- for long tasks that run without a person. MAKI_MODE=ask is for sessions
+-- where you answer.
+local MODES = { auto = true, ask = true }
+local mode = maki.uv.os_getenv("MAKI_MODE") or "auto"
+if not MODES[mode] then
+  error(("MAKI_MODE=%s is not known: use auto or ask"):format(mode))
+end
+
 local agent = {
   -- Inkling 2 Mini can spend a full turn in one reasoning loop. A lower
   -- cap ends such a turn sooner. Maki raises it when the effort level
@@ -70,6 +80,15 @@ if profile == "local" then
   agent.max_output_lines = 300
   agent.max_output_bytes = 16384
 end
+
+-- The research subagent prompt has no section that takes added text, so it
+-- gets no mode line, and AGENTS.md tells it to use auto.
+maki.api.set_prompt({ slot = "after_instructions", content = "Mode: " .. mode })
+maki.api.register_prompt_hint({
+  slot = "conventions",
+  prompt = "general",
+  content = "- Mode: " .. mode .. " (subagent)",
+})
 
 setup.agent = agent
 setup.plugins = plugins

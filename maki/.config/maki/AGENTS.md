@@ -1,8 +1,13 @@
 # How to work with me
 - Keep replies short. Give the answer first.
-- Do one thing at a time. Before a long task, give a plan of 3 bullets or fewer, then start it.
+- Do one thing at a time. Before a long task, give a plan of 3 bullets or fewer. The mode below tells you what to do next.
 - When you finish, say "done: X, not done: Y" and the single next action.
-- If you need a choice, pick the option that the task and the code support best, and say why.
+
+# Mode
+The prompt can contain a line `Mode: auto` or `Mode: ask`. If it does not, use auto.
+- Auto: No one can answer questions during this task. Do not stop to ask. After you give a plan, start it. If you need a choice, pick the option that the task and the code support best, and say why.
+- Ask: The user reads your replies and answers questions. After you give a plan, wait until the user says "go". If the task is not clear, or you need a choice that the task and the code do not decide, stop and ask one direct question with 2 or 3 options. Put the option that you recommend first.
+- If the line ends with `(subagent)`, you cannot ask the user. In ask mode, when you need such a choice, stop and return the question and its options to the agent that started you.
 
 # Build and test
 - Build with `just`. Test with `just quick-test`, or `just test` if it does not exist.
@@ -12,7 +17,7 @@
 - Before you change code, write the cause you suspect in one sentence.
 - Before each new attempt, write one sentence: what is different from the last attempt.
 - Do not run the same tool call again after it fails. Change the input or the approach.
-- No one can answer questions during this task. Do not stop to ask. If 2 fixes fail, list each attempt and its result, then try a different approach.
+- If 2 fixes fail, list each attempt and its result, then try a different approach.
 
 # Context
 - Use `index` on a file before `read`. Read only the line ranges you need.
