@@ -30,6 +30,16 @@ The links point into the extracted directory, so keep it in place.
 - `MAKI_MODE`: `auto` (the default) is for long tasks: the agent works without
   questions. With `ask`, the agent asks you when it needs a choice. `init.lua`
   adds only a `Mode:` line to the prompt. The rules for each mode are in
-  `AGENTS.md`. Maki does not start if the value is not `auto` or `ask`.
+  `rules.md`. Maki does not start if the value is not `auto` or `ask`.
+- `MAKI_RULES`: the path of the rules file that `init.lua` puts in the prompt.
+  The default is `rules.md` in the maki config directory. Use it to replace
+  these rules with your own file, for example
+  `MAKI_RULES=$HOME/.claude/CLAUDE.md maki`. Maki does not start if it cannot
+  read the file. The research subagent gets no rules, because its prompt has
+  no section that `init.lua` can add text to.
+
+The rules are in `rules.md`, and not in `AGENTS.md`, because maki always loads
+a global `AGENTS.md`, and a different file could then only add to it. Do not
+add `~/.config/maki/AGENTS.md`, or both files go in the prompt.
 
 To see the system prompt that a setting gives, run `MAKI_MODE=ask maki prompt`.

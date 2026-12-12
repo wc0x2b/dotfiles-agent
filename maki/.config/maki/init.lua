@@ -2,7 +2,7 @@
 -- Set MAKI_PROFILE=frontier to get all tools and default output limits.
 local profile = maki.uv.os_getenv("MAKI_PROFILE") or "local"
 
--- The rules for each mode are in AGENTS.md, so that one file has all the
+-- The rules for each mode are in rules.md, so that one file has all the
 -- rules. Here we only tell the agent which mode is active. MAKI_MODE=auto is
 -- for long tasks that run without a person. MAKI_MODE=ask is for sessions
 -- where you answer.
@@ -10,6 +10,16 @@ local MODES = { auto = true, ask = true }
 local mode = maki.uv.os_getenv("MAKI_MODE") or "auto"
 if not MODES[mode] then
   error(("MAKI_MODE=%s is not known: use auto or ask"):format(mode))
+end
+
+-- Maki always loads a global AGENTS.md and has no setting to load a
+-- different file. Thus the rules are in rules.md, which maki does not load,
+-- and init.lua puts them in the prompt. Then MAKI_RULES can replace them.
+local rules_path = maki.uv.os_getenv("MAKI_RULES")
+  or maki.fs.joinpath(maki.env.config_dir(), "rules.md")
+local rules, read_err = maki.fs.read(rules_path)
+if not rules then
+  error(("cannot read the rules file %s: %s"):format(rules_path, tostring(read_err)))
 end
 
 local agent = {
@@ -82,12 +92,12 @@ if profile == "local" then
 end
 
 -- The research subagent prompt has no section that takes added text, so it
--- gets no mode line, and AGENTS.md tells it to use auto.
-maki.api.set_prompt({ slot = "after_instructions", content = "Mode: " .. mode })
+-- gets no rules and no mode line. It only searches and reads.
+maki.api.set_prompt({ slot = "after_instructions", content = rules .. "\nMode: " .. mode })
 maki.api.register_prompt_hint({
   slot = "conventions",
   prompt = "general",
-  content = "- Mode: " .. mode .. " (subagent)",
+  content = rules .. "\n- Mode: " .. mode .. " (subagent)",
 })
 
 setup.agent = agent
