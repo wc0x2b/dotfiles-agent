@@ -1,7 +1,9 @@
 # dotfiles-agent-maki
 
-My [maki](https://maki.sh) config (`maki/`, a stow package) and the maki
-packages that it loads (`packs/`, git submodules).
+My [maki](https://maki.sh) config (`maki/`, a stow package), the maki
+packages that it loads (`packs/`, git submodules) and a
+[nono](https://nono.sh) profile to run maki in a sandbox (`nono/`, a stow
+package).
 
 ## Install offline
 
@@ -43,3 +45,15 @@ a global `AGENTS.md`, and a different file could then only add to it. Do not
 add `~/.config/maki/AGENTS.md`, or both files go in the prompt.
 
 To see the system prompt that a setting gives, run `MAKI_MODE=ask maki prompt`.
+
+## Run maki in a sandbox
+
+```sh
+nono run --profile maki --allow-cwd -- maki
+```
+
+The files in `~/.config/maki` are links into this repo, so the `maki` profile
+gives read access to `~/dotfiles-agent-maki`. If you clone the repo to a
+different path, change the path in `nono/.config/nono/profiles/maki.json`.
+The profile also gives read access to `~/.gitattributes`, which git reads
+because `core.attributesfile` points to it.

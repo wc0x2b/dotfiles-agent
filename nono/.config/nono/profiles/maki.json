@@ -1,0 +1,24 @@
+{
+  "extends": [
+    "nolabs-ai/maki"
+  ],
+  "meta": {
+    "name": "maki",
+    "version": "1.0.0",
+    "description": "Access that maki needs for the config of dotfiles-agent-maki and for git"
+  },
+  "filesystem": {
+    "read": [
+      "~/dotfiles-agent-maki"
+    ],
+    "allow_file": [
+      "~/.config/maki/init.lua"
+    ],
+    "read_file": [
+      "~/.gitattributes"
+    ]
+  },
+  "workdir": {
+    "access": "none"
+  }
+}
