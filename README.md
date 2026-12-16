@@ -23,6 +23,12 @@ just verify
 
 The links point into the extracted directory, so keep it in place.
 
+The tarball has a copy of `.git`, with the repositories of the packages, so
+the extracted directory is a git repo with its history, branches and remotes.
+The files are checked out from the last commit; changes that are not
+committed are not in the tarball. On the offline system, add a remote and
+push, for example `git remote add offline <url>` and `git push offline`.
+
 ## Environment variables
 
 `init.lua` reads these variables when maki starts:

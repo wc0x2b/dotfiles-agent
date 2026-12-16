@@ -8,8 +8,9 @@ default:
 install:
     ./stow.sh
 
-# The packages are git submodules, and `git archive` leaves them out, so each
-# one is added from its own repository. Copy the tarball to the offline
+# The tarball has a copy of .git, with the repositories of the packages in
+# .git/modules, so that you can commit and push on the offline system. The
+# files are checked out from the last commit. Copy the tarball to the offline
 # system, then run `tar -xzf` and `just install` there.
 #
 # Makes dist/dotfiles-agent-maki-<commit>.tar.gz from the last commit.
@@ -29,14 +30,15 @@ bundle:
     name=dotfiles-agent-maki
     stage=$(mktemp -d)
     trap 'rm -rf "$stage"' EXIT
-    git archive --prefix="$name/" HEAD | tar -x -C "$stage"
-    for pack in packs/*/; do
-        git -C "$pack" archive --prefix="$name/$pack" HEAD | tar -x -C "$stage"
-    done
+    mkdir "$stage/$name"
+    cp -a "$(git rev-parse --absolute-git-dir)" "$stage/$name/.git"
+    git -C "$stage/$name" reset -q --hard HEAD
+    # .git/modules has the commits of the packages, so this needs no network.
+    git -C "$stage/$name" submodule update -q --init --no-fetch
     mkdir -p dist
     out="dist/$name-$(git rev-parse --short HEAD).tar.gz"
-    # Store no owner, as git archive does, so that a root extract does not
-    # give the files to the uid that made the tarball.
+    # Store no owner, so that a root extract does not give the files to the
+    # uid that made the tarball.
     tar -czf "$out" --owner=0 --group=0 --numeric-owner -C "$stage" "$name"
     echo "$out"
 
