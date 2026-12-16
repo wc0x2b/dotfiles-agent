@@ -53,6 +53,18 @@ nono pull nolabs-ai/maki
 nono run --profile maki --allow-cwd -- maki
 ```
 
+`just install` also links the fish function `nmaki`, which runs the same
+command. Its options set the variables of `init.lua`, and the arguments
+after `--` go to maki:
+
+```fish
+nmaki --profile=frontier --mode=ask --rules=~/.claude/CLAUDE.md -- prompt
+```
+
+Each option is optional, and `init.lua` uses its default for each option
+that you do not give. `--rules` also gives the sandbox read access to the
+file.
+
 The `maki` profile extends the `nolabs-ai/maki` profile, so pull that pack
 first. Run `just install` before the pull: the pack writes a skill into
 `~/.config/maki`, and the pull fails if that path is a broken link.

@@ -23,8 +23,8 @@ done
 for package in */; do
     package=${package%/}
     # packs holds maki packages, and dist holds the tarballs of
-    # `just bundle`. They are not dotfiles.
-    case $package in dist | packs) continue ;; esac
+    # `just bundle`. They are not dotfiles. fish is linked below.
+    case $package in dist | fish | packs) continue ;; esac
     stow -R -t "$HOME" "$package"
     echo "$package stowed."
 done
@@ -37,6 +37,15 @@ for pack in "$dotfiles_dir"/packs/*/; do
     pack=${pack%/}
     ln -sfn "$pack" "$maki_opt/$(basename "$pack")"
     echo "$(basename "$pack") linked into $maki_opt."
+done
+
+# Link each fish function, and not a fish package, because stow cannot
+# stow into ~/.config/fish when it is a link that another repo made.
+fish_functions="${XDG_CONFIG_HOME:-$HOME/.config}/fish/functions"
+mkdir -p "$fish_functions"
+for function in "$dotfiles_dir"/fish/functions/*.fish; do
+    ln -sfn "$function" "$fish_functions/$(basename "$function")"
+    echo "$(basename "$function") linked into $fish_functions."
 done
 
 echo "Files are now stowed"
