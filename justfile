@@ -55,7 +55,11 @@ verify:
     if ! echo "$tools" | grep -qx notes; then
         echo "error: maki did not load maki-local-models" >&2; exit 1
     fi
-    if ! maki prompt | grep -q "^Global instructions (.*AGENTS.md)"; then
-        echo "error: maki did not read AGENTS.md" >&2; exit 1
+    # init.lua puts the rules file in the prompt, with a "Mode:" line.
+    rules=${MAKI_RULES:-$HOME/.config/maki/rules.md}
+    prompt=$(maki prompt)
+    if ! echo "$prompt" | grep -qF "$(head -n 1 "$rules")" ||
+        ! echo "$prompt" | grep -qx "Mode: [a-z]*"; then
+        echo "error: maki did not put $rules in the prompt" >&2; exit 1
     fi
     echo "maki loads the config and the packages"
