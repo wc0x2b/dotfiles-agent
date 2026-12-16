@@ -49,11 +49,29 @@ To see the system prompt that a setting gives, run `MAKI_MODE=ask maki prompt`.
 ## Run maki in a sandbox
 
 ```sh
+nono pull nolabs-ai/maki
 nono run --profile maki --allow-cwd -- maki
 ```
 
-The files in `~/.config/maki` are links into this repo, so the `maki` profile
-gives read access to `~/dotfiles-agent-maki`. If you clone the repo to a
-different path, change the path in `nono/.config/nono/profiles/maki.json`.
-The profile also gives read access to `~/.gitattributes`, which git reads
-because `core.attributesfile` points to it.
+The `maki` profile extends the `nolabs-ai/maki` profile, so pull that pack
+first. Run `just install` before the pull: the pack writes a skill into
+`~/.config/maki`, and the pull fails if that path is a broken link.
+
+The profile adds these grants to `nolabs-ai/maki`:
+
+- Read access to `~/dotfiles-agent-maki`, because the files in
+  `~/.config/maki` are links into this repo. If you clone the repo to a
+  different path, change the path in `nono/.config/nono/profiles/maki.json`.
+- Read access to `~/.gitattributes`, which git reads because
+  `core.attributesfile` points to it.
+- Read access to `/tmp`. The base profile gives only write access, and git
+  (for `diff.external`), `mktemp` and scuba must read the temp files that they
+  make.
+- Read access to `~/.local/pipx/venvs/scuba`, where pipx installs scuba.
+- Read and write access to `~/.docker/buildx`, which `docker build` locks.
+  The rest of `~/.docker` stays blocked, because it can hold registry
+  credentials.
+
+Docker works because Linux nono does not block `/run/docker.sock`. Access to
+that socket is root access on the host, so the sandbox does not contain a
+command that maki runs through docker or scuba.

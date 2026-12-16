@@ -4,12 +4,24 @@
   ],
   "meta": {
     "name": "maki",
-    "version": "1.0.0",
-    "description": "Access that maki needs for the config of dotfiles-agent-maki and for git"
+    "version": "1.1.0",
+    "description": "Access that maki needs for the config of dotfiles-agent-maki, for git, for docker and for scuba"
+  },
+  "groups": {
+    "include": [
+      "linux_temp_read"
+    ]
   },
   "filesystem": {
+    "allow": [
+      "~/.docker/buildx"
+    ],
+    "bypass_protection": [
+      "~/.docker/buildx"
+    ],
     "read": [
-      "~/dotfiles-agent-maki"
+      "~/dotfiles-agent-maki",
+      "~/.local/pipx/venvs/scuba"
     ],
     "allow_file": [
       "~/.config/maki/init.lua"

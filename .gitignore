@@ -5,3 +5,6 @@ maki/.config/maki/pack-lock.json.lock
 # Holds API keys. Stow can link ~/.config/maki to this directory, so maki
 # finds the file here.
 maki/.config/maki/.env
+# `nono pull nolabs-ai/maki` writes this skill through the ~/.config/maki
+# link, and replaces it at each update.
+maki/.config/maki/skills/nono-sandbox/
