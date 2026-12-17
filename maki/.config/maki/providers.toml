@@ -38,89 +38,12 @@ max_output_tokens = 65536
 # context_window = 65536
 context_window = 131072
 
-# Maki sends no sampling settings of its own, so without these the server
-# defaults apply. Greedy decoding causes endless repetition. Thinking Machines
-# gives no values for Inkling, so these are the Qwen3-Coder model card values.
-# `top_k` and `repetition_penalty` are vLLM extensions to the OpenAI API.
-#
-# Maki merges the table for the current thinking mode into the request body.
-# Each maki level maps to the Inkling level of the same name. Maki `off`
-# sends `none`, which lowers reasoning but does not stop it. Maki `adaptive`
-# sends `high`, the Inkling default. SGLang reads `reasoning_effort` at the
-# top level, and vLLM passes `chat_template_kwargs` to the chat template, so
-# both are sent.
-
-[gpustack.models.thinking_fields.off]
-temperature = 0.7
-top_p = 0.8
-top_k = 20
-repetition_penalty = 1.05
-reasoning_effort = "none"
-chat_template_kwargs = { reasoning_effort = "none" }
-
-[gpustack.models.thinking_fields.adaptive]
-temperature = 0.7
-top_p = 0.8
-top_k = 20
-repetition_penalty = 1.05
-reasoning_effort = "high"
-chat_template_kwargs = { reasoning_effort = "high" }
-
-[gpustack.models.thinking_fields.minimal]
-temperature = 0.7
-top_p = 0.8
-top_k = 20
-repetition_penalty = 1.05
-reasoning_effort = "minimal"
-chat_template_kwargs = { reasoning_effort = "minimal" }
-
-[gpustack.models.thinking_fields.low]
-temperature = 0.7
-top_p = 0.8
-top_k = 20
-repetition_penalty = 1.05
-reasoning_effort = "low"
-chat_template_kwargs = { reasoning_effort = "low" }
-
-[gpustack.models.thinking_fields.medium]
-temperature = 0.7
-top_p = 0.8
-top_k = 20
-repetition_penalty = 1.05
-reasoning_effort = "medium"
-chat_template_kwargs = { reasoning_effort = "medium" }
-
-[gpustack.models.thinking_fields.high]
-temperature = 0.7
-top_p = 0.8
-top_k = 20
-repetition_penalty = 1.05
-reasoning_effort = "high"
-chat_template_kwargs = { reasoning_effort = "high" }
-
-[gpustack.models.thinking_fields.xhigh]
-temperature = 0.7
-top_p = 0.8
-top_k = 20
-repetition_penalty = 1.05
-reasoning_effort = "xhigh"
-chat_template_kwargs = { reasoning_effort = "xhigh" }
-
-[gpustack.models.thinking_fields.max]
-temperature = 0.7
-top_p = 0.8
-top_k = 20
-repetition_penalty = 1.05
-reasoning_effort = "max"
-chat_template_kwargs = { reasoning_effort = "max" }
-
 # The llama.cpp server on this machine. The bench runs its local model here.
 [llama-cpp]
 base_url = "http://localhost:8080"
 
 # Inkling 2 Mini on OpenRouter, with the 128K window of the GPUStack server.
-# The bench uses it to test the GPUStack settings. Set
-# OPENROUTER_API_KEY in your shell.
+# The bench uses it. Set OPENROUTER_API_KEY in your shell.
 #
 # A [[openrouter.models]] entry cannot set context_window, because maki puts
 # only the thinking keys onto a built-in provider. Thus this is a separate
@@ -141,6 +64,11 @@ tier = "strong"
 max_output_tokens = 32768
 context_window = 131072
 
+# Maki merges the table for the current thinking mode into the request
+# body. Thinking Machines gives no sampling values for Inkling, so these are
+# the Qwen3-Coder model card values. Through maki, "off" gave no reasoning,
+# "low" about 1,900 characters of it and "high" about 3,300, and OpenRouter
+# changed its output with temperature.
 [openrouter-128k.models.thinking_fields.off]
 temperature = 0.7
 top_p = 0.8
