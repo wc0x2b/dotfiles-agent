@@ -27,11 +27,6 @@ local agent = {
   -- cap ends such a turn sooner. Maki raises it when the effort level
   -- needs more room, so providers.toml also caps the model itself.
   max_turn_output = 8192,
-  -- Long sessions make Inkling 2 Mini worse, so keep failed attempts in
-  -- the summary. Then it does not try them again after a compaction.
-  compaction_instructions = "Keep a list of each fix that you tried and why it failed.",
-  post_compaction_instructions = "Before your next attempt, read the list of "
-    .. "failed fixes in the summary. Do not try a fix from that list again.",
   -- Works around a maki bug (0.7.4). maki prompts the model again after a
   -- turn that the output limit cut only while the run has had at most
   -- max_continuation_turns turns in total, 3 by default. Thus a cut turn
