@@ -106,3 +106,4 @@ maki.setup(setup)
 
 maki.packadd("maki-local-models")
 maki.packadd("maki-difft")
+maki.packadd("maki-checkpoint")
