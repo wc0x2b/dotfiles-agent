@@ -102,3 +102,8 @@ maki.setup(setup)
 maki.packadd("maki-local-models")
 maki.packadd("maki-difft")
 maki.packadd("maki-checkpoint")
+-- maki-checkpoint writes the compaction summaries. To go back to maki's own
+-- summaries, remove the line above and put these lines in `agent`:
+--   compaction_instructions = "Keep a list of each fix that you tried and why it failed.",
+--   post_compaction_instructions = "Before your next attempt, read the list of "
+--     .. "failed fixes in the summary. Do not try a fix from that list again.",
