@@ -4,3 +4,6 @@
 [submodule "packs/maki-difft"]
 	path = packs/maki-difft
 	url = https://github.com/wc0x2b/maki-difft.git
+[submodule "packs/maki-checkpoint"]
+	path = packs/maki-checkpoint
+	url = https://github.com/fff7d1bc/maki-checkpoint.git

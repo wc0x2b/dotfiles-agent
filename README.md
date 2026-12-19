@@ -5,7 +5,7 @@ My [maki](https://maki.sh) config, its packages, and a
 
 ## Install
 
-Needs maki 0.7.4+, `just`, `stow`, `git`, `difft` and `nono`.
+Needs maki 0.8.0+, `just`, `stow`, `git`, `difft` and `nono`.
 
 ```sh
 git submodule update --init
