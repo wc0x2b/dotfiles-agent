@@ -27,11 +27,6 @@ local agent = {
   -- cap ends such a turn sooner. Maki raises it when the effort level
   -- needs more room, so providers.toml also caps the model itself.
   max_turn_output = 8192,
-  -- Long sessions make Inkling 2 Mini worse, so keep failed attempts in
-  -- the summary. Then it does not try them again after a compaction.
-  compaction_instructions = "Keep a list of each fix that you tried and why it failed.",
-  post_compaction_instructions = "Before your next attempt, read the list of "
-    .. "failed fixes in the summary. Do not try a fix from that list again.",
   -- Works around a maki bug (0.7.4). maki prompts the model again after a
   -- turn that the output limit cut only while the run has had at most
   -- max_continuation_turns turns in total, 3 by default. Thus a cut turn
@@ -93,7 +88,10 @@ end
 
 -- The research subagent prompt has no section that takes added text, so it
 -- gets no rules and no mode line. It only searches and reads.
-maki.api.set_prompt({ slot = "after_instructions", content = rules .. "\nMode: " .. mode })
+-- maki 0.8.0 puts this section directly after the Environment block. When
+-- the project has no instruction file, the rules then start on the line of
+-- the model name, so the blank line here keeps them apart.
+maki.api.set_prompt({ slot = "after_instructions", content = "\n\n" .. rules .. "\nMode: " .. mode })
 maki.api.register_prompt_hint({
   slot = "conventions",
   prompt = "general",
@@ -106,3 +104,9 @@ maki.setup(setup)
 
 maki.packadd("maki-local-models")
 maki.packadd("maki-difft")
+maki.packadd("maki-checkpoint")
+-- maki-checkpoint writes the compaction summaries. To go back to maki's own
+-- summaries, remove the line above and put these lines in `agent`:
+--   compaction_instructions = "Keep a list of each fix that you tried and why it failed.",
+--   post_compaction_instructions = "Before your next attempt, read the list of "
+--     .. "failed fixes in the summary. Do not try a fix from that list again.",
