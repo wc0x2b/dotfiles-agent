@@ -88,7 +88,10 @@ end
 
 -- The research subagent prompt has no section that takes added text, so it
 -- gets no rules and no mode line. It only searches and reads.
-maki.api.set_prompt({ slot = "after_instructions", content = rules .. "\nMode: " .. mode })
+-- maki 0.8.0 puts this section directly after the Environment block. When
+-- the project has no instruction file, the rules then start on the line of
+-- the model name, so the blank line here keeps them apart.
+maki.api.set_prompt({ slot = "after_instructions", content = "\n\n" .. rules .. "\nMode: " .. mode })
 maki.api.register_prompt_hint({
   slot = "conventions",
   prompt = "general",
