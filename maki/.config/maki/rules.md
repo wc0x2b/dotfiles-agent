@@ -14,7 +14,7 @@ The prompt can contain a line `Mode: auto` or `Mode: ask`. If it does not, use a
 - The code must compile. Add tests for new code: normal and error inputs.
 
 # Docs
-- If the `prose` skill is available, load it before you write docs, comments or commit messages.
+- If the `prose` skill is available, load it before you write or review docs, comments, commit messages or PR text.
 
 # Debugging
 - Before you change code, write the cause you suspect in one sentence.
@@ -40,7 +40,7 @@ The prompt can contain a line `Mode: auto` or `Mode: ask`. If it does not, use a
 - Read the task again. For each requirement in it, run a test or command that shows it is met. Fix each one that is not met before you end.
 
 # Rust
-- Use enums instead of bools, and enums for state machines.
+- If the `rust-hygiene` skill is available, load it before you write or review Rust.
+- Use enums for state machines.
 - Use `core` instead of `std` when possible.
 - Prefer iterators.
-- Comments explain why, not what.
