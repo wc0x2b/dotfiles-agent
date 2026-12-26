@@ -13,6 +13,9 @@ The prompt can contain a line `Mode: auto` or `Mode: ask`. If it does not, use a
 - Build with `just`. Test with `just quick-test`, or `just test` if it does not exist.
 - The code must compile. Add tests for new code: normal and error inputs.
 
+# Docs
+- If the `prose` skill is available, load it before you write docs, comments or commit messages.
+
 # Debugging
 - Before you change code, write the cause you suspect in one sentence.
 - Before each new attempt, write one sentence: what is different from the last attempt.
